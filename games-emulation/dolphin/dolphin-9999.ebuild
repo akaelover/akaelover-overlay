@@ -26,6 +26,7 @@ RESTRICT="test"
 
 RDEPEND="
 	dev-libs/hidapi
+	media-libs/cubeb
 	media-libs/libglvnd[X]
 	net-misc/curl
 	virtual/libudev:=
@@ -49,6 +50,29 @@ BDEPEND="
 	dev-vcs/git
 	virtual/pkgconfig
 "
+
+src_unpack() {
+	git-r3_src_unpack
+
+	# Dolphin ya no trae mGBA como submódulo: lo baja CMake (FetchContent) al
+	# configurar, y ahí el sandbox de Portage no tiene red. Se baja aquí, en el
+	# mismo commit que pide Dolphin, y en src_configure se le indica la carpeta.
+	if use mgba; then
+		local mgba_uri="https://github.com/mgba-emu/mgba.git"
+		local dolphin_version=${EGIT_VERSION} dolphin_dir=${EGIT_DIR}
+		local mgba_commit
+		mgba_commit=$(sed -nE 's/^[[:space:]]*GIT_TAG[[:space:]]+([0-9a-f]{40}).*/\1/p' \
+			"${S}/Externals/mGBA/CMakeLists.txt") || die
+		[[ ${mgba_commit} =~ ^[0-9a-f]{40}$ ]] \
+			|| die "No encuentro el commit de mGBA en Externals/mGBA/CMakeLists.txt"
+
+		git-r3_fetch "${mgba_uri}" "${mgba_commit}"
+		git-r3_checkout "${mgba_uri}" "${WORKDIR}/mgba"
+
+		# git-r3 deja aquí los datos de mGBA: se restauran los de Dolphin
+		export EGIT_VERSION=${dolphin_version} EGIT_DIR=${dolphin_dir}
+	fi
+}
 
 src_configure() {
 	local mycmakeargs=(
@@ -85,6 +109,8 @@ src_configure() {
 		-DUSE_SYSTEM_MINIZIP-NG=OFF
 		-DUSE_SYSTEM_SFML=OFF
 	)
+	use mgba && mycmakeargs+=( -DFETCHCONTENT_SOURCE_DIR_MGBA="${WORKDIR}/mgba" )
+
 	cmake_src_configure
 }
 
