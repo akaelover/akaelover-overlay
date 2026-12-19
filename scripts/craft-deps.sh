@@ -16,7 +16,7 @@ src="${CRAFT_SRC:-$HOME/src}/${repo#*/}"
 overlay_repo="akaelover/akaelover-overlay"
 
 if [[ -d ${src}/.git ]]; then
-	git -C "${src}" fetch --tags -q
+	git -C "${src}" fetch --tags --force -q
 else
 	git clone -q "https://github.com/${repo}" "${src}"
 fi

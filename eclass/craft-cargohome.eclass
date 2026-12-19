@@ -125,3 +125,5 @@ craft-cargohome_src_install() {
 fi
 
 EXPORT_FUNCTIONS src_configure src_compile src_install
+
+RESTRICT+=" mirror"

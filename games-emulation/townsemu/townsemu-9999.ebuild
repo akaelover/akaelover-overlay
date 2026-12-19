@@ -27,11 +27,16 @@ BDEPEND="
 src_unpack() {
 	# 1. Clonar repositorio principal TOWNSEMU
 	git-r3_src_unpack
+	local towns_version=${EGIT_VERSION} towns_dir=${EGIT_DIR}
 
 	# 2. Clonar repositorio secundario public usando la caché de git-r3
 	EGIT_REPO_URI="https://github.com/captainys/public.git" \
 	EGIT_CHECKOUT_DIR="${S}/gui/src/public" \
 	git-r3_src_unpack
+
+	# git-r3 deja aquí el commit de «public»: se restaura el de TOWNSEMU, que es
+	# el que se compara para saber si hay commits nuevos
+	export EGIT_VERSION=${towns_version} EGIT_DIR=${towns_dir}
 }
 
 src_prepare() {
