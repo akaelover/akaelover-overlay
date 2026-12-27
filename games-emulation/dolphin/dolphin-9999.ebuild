@@ -51,27 +51,36 @@ BDEPEND="
 	virtual/pkgconfig
 "
 
+# Baja una librería que Dolphin descarga con CMake (FetchContent) al configurar,
+# en el mismo repositorio y commit que pide su CMakeLists.txt.
+# Uso: baja_fetchcontent <carpeta en Externals> <carpeta de destino>
+baja_fetchcontent() {
+	local lista="${S}/Externals/${1}/CMakeLists.txt"
+	local uri commit
+	uri=$(sed -nE 's/^[[:space:]]*GIT_REPOSITORY[[:space:]]+(https:[^[:space:]]+).*/\1/p' "${lista}") || die
+	commit=$(sed -nE 's/^[[:space:]]*GIT_TAG[[:space:]]+([0-9a-f]{40}).*/\1/p' "${lista}") || die
+	[[ ${uri} == https://* && ${uri} != *$'\n'* ]] \
+		|| die "No encuentro el repositorio de ${1} en ${lista}"
+	[[ ${commit} =~ ^[0-9a-f]{40}$ ]] \
+		|| die "No encuentro el commit de ${1} en ${lista}"
+
+	git-r3_fetch "${uri}" "${commit}"
+	git-r3_checkout "${uri}" "${2}"
+}
+
 src_unpack() {
 	git-r3_src_unpack
 
-	# Dolphin ya no trae mGBA como submódulo: lo baja CMake (FetchContent) al
-	# configurar, y ahí el sandbox de Portage no tiene red. Se baja aquí, en el
-	# mismo commit que pide Dolphin, y en src_configure se le indica la carpeta.
-	if use mgba; then
-		local mgba_uri="https://github.com/mgba-emu/mgba.git"
-		local dolphin_version=${EGIT_VERSION} dolphin_dir=${EGIT_DIR}
-		local mgba_commit
-		mgba_commit=$(sed -nE 's/^[[:space:]]*GIT_TAG[[:space:]]+([0-9a-f]{40}).*/\1/p' \
-			"${S}/Externals/mGBA/CMakeLists.txt") || die
-		[[ ${mgba_commit} =~ ^[0-9a-f]{40}$ ]] \
-			|| die "No encuentro el commit de mGBA en Externals/mGBA/CMakeLists.txt"
+	# Dolphin ya no trae glslang ni mGBA como submódulos: los baja CMake
+	# (FetchContent) al configurar, y ahí el sandbox de Portage no tiene red.
+	# Se bajan aquí y en src_configure se le indican las carpetas.
+	local dolphin_version=${EGIT_VERSION} dolphin_dir=${EGIT_DIR}
 
-		git-r3_fetch "${mgba_uri}" "${mgba_commit}"
-		git-r3_checkout "${mgba_uri}" "${WORKDIR}/mgba"
+	baja_fetchcontent glslang "${WORKDIR}/glslang"
+	use mgba && baja_fetchcontent mGBA "${WORKDIR}/mgba"
 
-		# git-r3 deja aquí los datos de mGBA: se restauran los de Dolphin
-		export EGIT_VERSION=${dolphin_version} EGIT_DIR=${dolphin_dir}
-	fi
+	# git-r3 deja aquí los datos de la última descarga: se restauran los de Dolphin
+	export EGIT_VERSION=${dolphin_version} EGIT_DIR=${dolphin_dir}
 }
 
 src_configure() {
@@ -108,6 +117,8 @@ src_configure() {
 		-DUSE_SYSTEM_MBEDTLS=OFF
 		-DUSE_SYSTEM_MINIZIP-NG=OFF
 		-DUSE_SYSTEM_SFML=OFF
+		# Descargado en src_unpack
+		-DFETCHCONTENT_SOURCE_DIR_GLSLANG="${WORKDIR}/glslang"
 	)
 	use mgba && mycmakeargs+=( -DFETCHCONTENT_SOURCE_DIR_MGBA="${WORKDIR}/mgba" )
 
