@@ -3,7 +3,7 @@
 
 EAPI=8
 
-inherit cmake git-r3
+inherit cmake flag-o-matic git-r3 toolchain-funcs
 
 DESCRIPTION="Nintendo Switch emulator forked from yuzu"
 HOMEPAGE="https://eden-emulator.github.io/"
@@ -64,9 +64,16 @@ DEPEND="
 BDEPEND="
 	dev-vcs/git
 	dev-build/ninja
+	llvm-core/clang
 "
 
 src_configure() {
+	# Eden usa módulos de C++ y con GCC 16 no compila: siempre con Clang
+	if ! tc-is-clang; then
+		export CC=clang CXX=clang++
+		strip-unsupported-flags
+	fi
+
 	local mycmakeargs=(
 		-Dhttplib_FORCE_BUNDLED=ON
 		-DCMAKE_BUILD_TYPE=Release

@@ -71,12 +71,13 @@ baja_fetchcontent() {
 src_unpack() {
 	git-r3_src_unpack
 
-	# Dolphin ya no trae glslang ni mGBA como submódulos: los baja CMake
+	# Dolphin no trae glslang, watcher ni mGBA como submódulos: los baja CMake
 	# (FetchContent) al configurar, y ahí el sandbox de Portage no tiene red.
 	# Se bajan aquí y en src_configure se le indican las carpetas.
 	local dolphin_version=${EGIT_VERSION} dolphin_dir=${EGIT_DIR}
 
 	baja_fetchcontent glslang "${WORKDIR}/glslang"
+	baja_fetchcontent watcher "${WORKDIR}/watcher"
 	use mgba && baja_fetchcontent mGBA "${WORKDIR}/mgba"
 
 	# git-r3 deja aquí los datos de la última descarga: se restauran los de Dolphin
@@ -121,6 +122,7 @@ src_configure() {
 		-DUSE_SYSTEM_SFML=OFF
 		# Descargado en src_unpack
 		-DFETCHCONTENT_SOURCE_DIR_GLSLANG="${WORKDIR}/glslang"
+		-DFETCHCONTENT_SOURCE_DIR_WATCHER="${WORKDIR}/watcher"
 	)
 	# El LLVM más nuevo instalado: Gentoo lo pone en su propio prefijo
 	if use llvm; then
