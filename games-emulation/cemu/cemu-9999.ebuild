@@ -14,7 +14,8 @@ EGIT_SUBMODULES=( "*" )
 
 LICENSE="MPL-2.0"
 SLOT="0"
-IUSE="+bluez +cubeb discord +sdl +vulkan +wayland"
+IUSE="+bluez +cubeb discord +gamemode +hidapi +opengl +sdl +usb +vulkan +wayland"
+REQUIRED_USE="|| ( opengl vulkan )"
 # vcpkg descarga sus dependencias durante la compilación
 RESTRICT="network-sandbox"
 
@@ -44,15 +45,16 @@ src_configure() {
 		-DCMAKE_BUILD_TYPE=Release
 		-DCMAKE_DISABLE_PRECOMPILE_HEADERS=OFF
 		-DENABLE_VCPKG=ON
-		-DENABLE_OPENGL=ON
+		"-DENABLE_OPENGL=$(usex opengl)"
+		"-DENABLE_FERAL_GAMEMODE=$(usex gamemode)"
 		"-DENABLE_VULKAN=$(usex vulkan)"
 		"-DENABLE_SDL=$(usex sdl)"
 		"-DENABLE_CUBEB=$(usex cubeb)"
 		"-DENABLE_DISCORD_RPC=$(usex discord)"
 		"-DENABLE_WAYLAND=$(usex wayland)"
 		"-DENABLE_BLUEZ=$(usex bluez)"
-		-DENABLE_HIDAPI=ON
-		-DENABLE_LIBUSB=ON
+		"-DENABLE_HIDAPI=$(usex hidapi)"
+		"-DENABLE_LIBUSB=$(usex usb)"
 		-DENABLE_WXWIDGETS=ON
 	)
 

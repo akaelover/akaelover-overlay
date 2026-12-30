@@ -887,7 +887,9 @@ declare -A GIT_CRATES=(
 
 RUST_MIN_VER="1.95.0"
 
-inherit cargo craft-gitdeps desktop optfeature xdg
+CRAFT_FONTS_REV="37827adc41fd165f9a9234ac40f94dbad353aa69"
+CRAFT_I18N_REV="e388c15f1b3a5f0c4b6a8f7a9f1a2024f7aca832"
+inherit cargo craft-extras craft-gitdeps desktop optfeature xdg
 
 DESCRIPTION="Presentation editor with .pptx support, written in Rust"
 HOMEPAGE="
@@ -897,6 +899,7 @@ HOMEPAGE="
 SRC_URI="
 	https://github.com/storytold/deckcraft/archive/refs/tags/v${PV}.tar.gz -> ${P}.tar.gz
 	${CARGO_CRATE_URIS}
+	${CRAFT_EXTRAS_URI}
 "
 
 LICENSE="|| ( Apache-2.0 MIT ) OFL-1.1"
@@ -967,6 +970,11 @@ src_prepare() {
 	if sed -n '/^\[patch\.crates-io\]/,/^\[/p' Cargo.toml | grep -q 'git *='; then
 		die "Quedan parches git sin redirigir en Cargo.toml"
 	fi
+}
+
+src_configure() {
+	craft-extras_export
+	cargo_src_configure
 }
 
 src_compile() {

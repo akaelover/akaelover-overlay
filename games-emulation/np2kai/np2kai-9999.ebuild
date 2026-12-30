@@ -10,6 +10,7 @@ EGIT_REPO_URI="https://github.com/piepacker/np2kai.git"
 
 LICENSE="MIT"
 SLOT="0"
+IUSE="gtk i286"
 
 DEPEND="
 	media-libs/libsdl2
@@ -17,6 +18,11 @@ DEPEND="
 	media-libs/sdl2-ttf
 	dev-libs/openssl
 	virtual/libusb:1
+	gtk? (
+		dev-libs/glib:2
+		x11-libs/gtk+:2
+		x11-libs/libX11
+	)
 "
 RDEPEND="${DEPEND}"
 BDEPEND="
@@ -27,11 +33,11 @@ BDEPEND="
 src_configure() {
 	local mycmakeargs=(
 		-DBUILD_SDL=ON
-		-DBUILD_X=OFF
+		-DBUILD_X=$(usex gtk)
 		-DUSE_SDL2=ON
 		-DUSE_SDL_MIXER=ON
 		-DUSE_SDL_TTF=ON
-		-DBUILD_I286=OFF
+		-DBUILD_I286=$(usex i286)
 	)
 
 	cmake_src_configure

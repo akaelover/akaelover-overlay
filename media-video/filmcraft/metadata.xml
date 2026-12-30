@@ -6,6 +6,7 @@
 		<email>juanpedro@tuta.io</email>
 	</maintainer>
 	<use>
+		<flag name="fonts">Embed the craft-fonts typefaces that official builds include</flag>
 		<flag name="voices">Natural Text to Speech voices (Kokoro-82M on the CPU, downloaded on first use)</flag>
 		<flag name="whisper">Speech-to-text transcription with Whisper on the CPU, with model downloads</flag>
 	</use>

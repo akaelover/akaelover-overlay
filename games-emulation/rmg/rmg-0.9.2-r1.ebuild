@@ -24,9 +24,14 @@ fi
 LICENSE="
 	BSD-2 CC0-1.0 GPL-2 GPL-3 MIT ZLIB public-domain
 	angrylion-plugin? ( XMAME )
+	vru? ( Apache-2.0 )
 "
 SLOT="0"
-IUSE="angrylion-plugin dynarec netplay"
+IUSE="angrylion-plugin dynarec kde netplay vru"
+REQUIRED_USE="vru? ( || ( amd64 arm64 ) )"
+
+# libvosk.so viene ya compilada en el código de RMG
+QA_PREBUILT="usr/lib*/libvosk.so"
 
 # Desde 0.9.1 ya no trae SDL3_net empaquetado: con netplay lo busca en el
 # sistema por pkg-config (sdl3-net)
@@ -43,6 +48,7 @@ DEPEND="
 	media-libs/speexdsp
 	virtual/minizip:=
 	virtual/opengl
+	kde? ( kde-frameworks/kcoreaddons:6 )
 	netplay? (
 		dev-qt/qtwebsockets:6
 		media-libs/sdl3-net
@@ -64,8 +70,10 @@ src_prepare() {
 		rm -r "${S}"/Source/3rdParty/mupen64plus-video-angrylion-plus || die
 	fi
 
-	# Fuera los binarios precompilados (libvosk.so para VRU)
-	rm -r "${S}"/Source/3rdParty/vosk-api || die
+	# Fuera los binarios precompilados (libvosk.so) si no se pide el VRU
+	if ! use vru; then
+		rm -r "${S}"/Source/3rdParty/vosk-api || die
+	fi
 
 	# GLideNHQ busca zstd con su configuración de CMake (zstdConfig.cmake), que el
 	# zstd de Gentoo (compilado con meson) no instala: se busca por pkg-config
@@ -89,7 +97,8 @@ src_configure() {
 		-DUPDATER=OFF
 		-DUSE_ANGRYLION=$(usex angrylion-plugin)
 		-DUSE_CCACHE=OFF
-		-DVRU=OFF # binarios precompilados
+		-DVRU=$(usex vru)
+		-DKCA_DRAG_DROP=$(usex kde)
 	)
 
 	cmake_src_configure

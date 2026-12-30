@@ -15,7 +15,7 @@ fi
 
 LICENSE="GPL-2+"
 SLOT="0"
-IUSE="+cubeb ffmpeg lto +openal room +vulkan"
+IUSE="+cubeb discord ffmpeg +gdb libretro lto +openal room +scripting +usb +vulkan +web-service"
 
 # El resto de librerias (boost, fmt, dynarmic, cryptopp, SDL2, libressl,
 # glslang, sirit...) van empaquetadas como submodulos, que es como lo
@@ -65,7 +65,11 @@ src_configure() {
 		-DENABLE_SDL2=ON
 		-DENABLE_TESTS=OFF
 		-DENABLE_LIBRETRO=OFF
-		-DENABLE_DISCORD_RPC=OFF
+		-DENABLE_DISCORD_RPC=$(usex discord)
+		-DENABLE_GDBSTUB=$(usex gdb)
+		-DENABLE_LIBUSB=$(usex usb)
+		-DENABLE_SCRIPTING=$(usex scripting)
+		-DENABLE_WEB_SERVICE=$(usex web-service)
 		-DENABLE_CCACHE=OFF
 		-DENABLE_FFMPEG=$(usex ffmpeg)
 		-DENABLE_CUBEB=$(usex cubeb)
@@ -79,4 +83,36 @@ src_configure() {
 		-DCITRA_WARNINGS_AS_ERRORS=OFF
 	)
 	cmake_src_configure
+
+	# El núcleo de RetroArch no se puede compilar a la vez que el programa: va en
+	# otra carpeta, sin interfaz ni audio propios (los pone RetroArch)
+	if use libretro; then
+		mycmakeargs=(
+			-DENABLE_LIBRETRO=ON
+			-DENABLE_TESTS=OFF
+			-DENABLE_CCACHE=OFF
+			-DENABLE_VULKAN=$(usex vulkan)
+			-DENABLE_LTO=$(usex lto)
+			-DENABLE_NATIVE_OPTIMIZATION=OFF
+			-DCITRA_WARNINGS_AS_ERRORS=OFF
+		)
+		BUILD_DIR="${WORKDIR}/${P}_libretro" cmake_src_configure
+	fi
+}
+
+src_compile() {
+	cmake_src_compile
+	use libretro && BUILD_DIR="${WORKDIR}/${P}_libretro" cmake_src_compile citra_libretro
+}
+
+src_install() {
+	cmake_src_install
+
+	if use libretro; then
+		local core
+		core=$(find "${WORKDIR}/${P}_libretro" -name azahar_libretro.so -print -quit)
+		[[ -n ${core} ]] || die "no encuentro azahar_libretro.so"
+		exeinto /usr/$(get_libdir)/libretro
+		doexe "${core}"
+	fi
 }

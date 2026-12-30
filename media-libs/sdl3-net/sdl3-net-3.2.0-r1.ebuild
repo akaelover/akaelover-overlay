@@ -14,15 +14,18 @@ S="${WORKDIR}/${MY_P}"
 LICENSE="ZLIB"
 SLOT="0"
 KEYWORDS="~amd64"
+IUSE="doc examples"
 
 RDEPEND=">=media-libs/libsdl3-3.0.0"
 DEPEND="${RDEPEND}"
+BDEPEND="doc? ( dev-lang/perl )"
 
 src_configure() {
 	local mycmakeargs=(
 		-DSDLNET_INSTALL=ON
-		-DSDLNET_INSTALL_MAN=OFF
-		-DSDLNET_SAMPLES=OFF
+		-DSDLNET_INSTALL_MAN=$(usex doc)
+		-DSDLNET_SAMPLES=$(usex examples)
+		-DSDLNET_SAMPLES_INSTALL=$(usex examples)
 		-DSDLNET_WERROR=OFF
 	)
 

@@ -888,7 +888,9 @@ declare -A GIT_CRATES=(
 
 RUST_MIN_VER="1.95.0"
 
-inherit cargo craft-gitdeps desktop optfeature xdg
+CRAFT_FONTS_REV="b076417b5880bd4154bd22f00695b1d28c6bea83"
+CRAFT_I18N_REV="dcb9ad74b863b0f067c30ec55c313eb881a96aff"
+inherit cargo craft-extras craft-gitdeps desktop optfeature shell-completion xdg
 
 DESCRIPTION="Desktop publishing and page layout (InDesign-style), written in Rust"
 HOMEPAGE="
@@ -898,6 +900,7 @@ HOMEPAGE="
 SRC_URI="
 	https://github.com/storytold/designcraft/archive/refs/tags/v${PV}.tar.gz -> ${P}.tar.gz
 	${CARGO_CRATE_URIS}
+	${CRAFT_EXTRAS_URI}
 "
 
 LICENSE="|| ( Apache-2.0 MIT ) OFL-1.1"
@@ -970,8 +973,17 @@ src_prepare() {
 	fi
 }
 
+src_configure() {
+	craft-extras_export
+	cargo_src_configure
+}
+
 src_compile() {
 	cargo_src_compile -p designcraft -p designcraft-cli --bins
+	# Páginas man y autocompletado de designcraft-cli (en su propia pasada, como el proyecto)
+	cargo_src_compile -p designcraft-cli --example man-and-completions
+
+	"$(cargo_target_dir)"/examples/man-and-completions "${T}"/cli-docs || die
 }
 
 src_install() {
@@ -988,8 +1000,16 @@ src_install() {
 	insinto /usr/share/metainfo
 	doins "${T}"/${app_id}.metainfo.xml
 
+	insinto /usr/share/thumbnailers
+	doins packaging/linux/${app_id}.thumbnailer
+
 	insinto /usr/share/icons
 	doins -r assets/app-icon/hicolor
+
+	doman "${T}"/cli-docs/*.1
+	newbashcomp "${T}"/cli-docs/designcraft-cli.bash designcraft-cli
+	dozshcomp "${T}"/cli-docs/_designcraft-cli
+	dofishcomp "${T}"/cli-docs/designcraft-cli.fish
 
 	dodoc README.md NOTICE
 }

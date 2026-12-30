@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE pkgmetadata SYSTEM "https://www.gentoo.org/dtd/metadata.dtd">
+<pkgmetadata>
+	<maintainer type="person">
+		<email>juanpedro@tuta.io</email>
+		<name>Juan Pedro</name>
+	</maintainer>
+	<use>
+		<flag name="gui">Graphical interface; without it only the command line</flag>
+	</use>
+	<upstream>
+		<remote-id type="github">gopher64/gopher64</remote-id>
+	</upstream>
+</pkgmetadata>

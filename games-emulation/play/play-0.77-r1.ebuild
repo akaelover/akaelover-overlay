@@ -36,7 +36,7 @@ S="${WORKDIR}/Play--${PV}"
 LICENSE="BSD-2 BSD MIT ZLIB || ( BSD GPL-2 )"
 SLOT="0"
 KEYWORDS="~amd64"
-IUSE="+evdev libretro +vulkan"
+IUSE="+evdev libretro psfplayer +vulkan"
 
 RDEPEND="
 	app-arch/bzip2
@@ -100,7 +100,7 @@ src_prepare() {
 src_configure() {
 	local mycmakeargs=(
 		-DBUILD_PLAY=ON
-		-DBUILD_PSFPLAYER=OFF
+		-DBUILD_PSFPLAYER=$(usex psfplayer)
 		-DBUILD_TESTS=OFF
 		-DBUILD_LIBRETRO_CORE=$(usex libretro)
 		-DCMAKE_DISABLE_FIND_PACKAGE_Vulkan=$(usex !vulkan)
@@ -112,6 +112,14 @@ src_configure() {
 
 src_install() {
 	cmake_src_install
+
+	# PsfPlayer no tiene reglas de instalación
+	if use psfplayer; then
+		local psf
+		psf=$(find "${BUILD_DIR}" -name PsfPlayer -type f -executable -print -quit)
+		[[ -n ${psf} ]] || die "no encuentro PsfPlayer"
+		dobin "${psf}"
+	fi
 
 	if use libretro; then
 		insinto /usr/$(get_libdir)/libretro

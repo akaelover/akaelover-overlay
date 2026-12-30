@@ -18,7 +18,7 @@ SRC_URI="https://github.com/facebook/zstd/archive/${ZSTD_COMMIT}.tar.gz -> zstd-
 
 LICENSE="GPL-3+ GPL-2+ LGPL-3+ MIT BSD Boost-1.0"
 SLOT="0"
-IUSE="discord +lto +pgo udev"
+IUSE="camera +cubeb discord +framegen llvm +lto +mcp +opengl +pgo +reshade +room +sdl +switch2 udev +usb web-applet +web-service wifi"
 
 # CPM descarga en la configuración las dependencias que no encuentra en el sistema
 # (sirit, frozen, ReShade, LSFG, tzdb…), así que necesita red.
@@ -29,7 +29,6 @@ RDEPEND="
 	app-arch/zstd:=
 	dev-libs/boost:=[context]
 	dev-libs/libfmt:=
-	dev-libs/libusb:1
 	dev-libs/openssl:=
 	dev-libs/quazip[qt6(+)]
 	dev-qt/qtbase:6[concurrent,dbus,gui,network,widgets]
@@ -42,7 +41,13 @@ RDEPEND="
 	media-video/ffmpeg:=
 	net-libs/enet:1.3=
 	virtual/libudev:=
+	camera? ( dev-qt/qtmultimedia:6 )
+	cubeb? ( media-libs/cubeb )
 	discord? ( dev-libs/discord-rpc )
+	llvm? ( llvm-core/llvm:= )
+	usb? ( dev-libs/libusb:1 )
+	web-applet? ( dev-qt/qtwebengine:6[widgets] )
+	wifi? ( net-wireless/wireless-tools )
 "
 DEPEND="${RDEPEND}
 	dev-cpp/nlohmann_json
@@ -113,12 +118,27 @@ src_configure() {
 		-DYUZU_USE_BUNDLED_SDL3=OFF
 		-DYUZU_USE_BUNDLED_FFMPEG=OFF
 		-DYUZU_USE_BUNDLED_OPENSSL=OFF
-		-DYUZU_CMD=ON
-		-DYUZU_ROOM=OFF
-		-DYUZU_ROOM_STANDALONE=OFF
+		-DYUZU_CMD=$(usex sdl)
+		-DYUZU_ROOM=$(usex room)
+		-DYUZU_ROOM_STANDALONE=$(usex room)
+		-DYUZU_USE_QT_MULTIMEDIA=$(usex camera)
+		-DYUZU_USE_QT_WEB_ENGINE=$(usex web-applet)
+		-DYUZU_DISABLE_LLVM=$(usex !llvm)
+		-DDYNARMIC_USE_LLVM=$(usex llvm)
+		-DENABLE_CUBEB=$(usex cubeb)
+		-DENABLE_LIBUSB=$(usex usb)
+		-DENABLE_LSFG=$(usex framegen)
+		-DENABLE_RESHADE=$(usex reshade)
+		-DENABLE_WEB_SERVICE=$(usex web-service)
+		-DENABLE_WIFI_SCAN=$(usex wifi)
+		-DENABLE_OPENGL=$(usex opengl)
+		-DENABLE_MCP_SERVER=$(usex mcp)
+		-DENABLE_SW2_NATIVE_CONTROLLERS=$(usex switch2)
 		-DYUZU_INSTALL_UDEV_RULES=OFF
 		-DENABLE_UPDATE_CHECKER=OFF
 		-Dhttplib_FORCE_BUNDLED=ON
+		-DVulkanHeaders_FORCE_BUNDLED=ON
+		-DVulkanUtilityLibraries_FORCE_BUNDLED=ON
 		-DUSE_CCACHE=OFF
 		-DUSE_FASTER_LINKER=OFF
 		-DUSE_DISCORD_PRESENCE=$(usex discord)
@@ -126,6 +146,15 @@ src_configure() {
 		-DEGLANTINE_RELEASE_PLATFORM=gentoo
 		-Dzstd_CUSTOM_DIR="${WORKDIR}/zstd-${ZSTD_COMMIT}"
 	)
+
+	# El LLVM más nuevo instalado: Gentoo lo pone en su propio prefijo
+	if use llvm; then
+		local llvmcmake
+		llvmcmake=$(ls -d "${ESYSROOT}"/usr/lib/llvm/*/$(get_libdir)/cmake/llvm 2>/dev/null \
+			| sort -V | tail -n1)
+		[[ -n ${llvmcmake} ]] || die "no encuentro LLVM"
+		mycmakeargs+=( -DLLVM_DIR="${llvmcmake}" )
+	fi
 
 	# Para LTO CMake usa CMAKE_<LANG>_COMPILER_AR/RANLIB y los busca con el prefijo del
 	# compilador (x86_64-pc-linux-gnu-llvm-ar), que LLVM no instala: se le dan a mano
@@ -153,6 +182,10 @@ src_install() {
 		fi
 	done
 
+	# El servidor de salas se llama igual en Eden y en sus forks
+	if use room; then
+		mv "${ED}"/usr/bin/{eden,eglantine}-room || die
+	fi
 	use udev && udev_dorules dist/72-eglantine-input.rules
 }
 

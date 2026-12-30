@@ -900,7 +900,8 @@ declare -A GIT_CRATES=(
 
 RUST_MIN_VER="1.95.0"
 
-inherit cargo craft-gitdeps desktop optfeature xdg
+CRAFT_FONTS_REV="b076417b5880bd4154bd22f00695b1d28c6bea83"
+inherit cargo craft-extras craft-gitdeps desktop optfeature xdg
 
 DESCRIPTION="Open-source video editor with GPU compositing, written in Rust"
 HOMEPAGE="
@@ -910,6 +911,7 @@ HOMEPAGE="
 SRC_URI="
 	https://github.com/storytold/filmcraft/archive/refs/tags/v${PV}.tar.gz -> ${P}.tar.gz
 	${CARGO_CRATE_URIS}
+	${CRAFT_EXTRAS_URI}
 "
 
 LICENSE="|| ( Apache-2.0 MIT ) OFL-1.1"
@@ -920,7 +922,7 @@ LICENSE+="
 "
 SLOT="0"
 KEYWORDS="~amd64"
-IUSE="voices whisper"
+IUSE+=" +voices +whisper"
 # Los tests necesitan ficheros multimedia de prueba que no vienen en el tarball
 RESTRICT="test"
 
@@ -986,6 +988,7 @@ src_prepare() {
 }
 
 src_configure() {
+	craft-extras_export
 	# Features con el paquete delante: filmcraft-cli no tiene neural-voices
 	local myfeatures=(
 		$(usev voices filmcraft/neural-voices)

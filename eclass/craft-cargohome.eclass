@@ -29,7 +29,7 @@ _CRAFT_CARGOHOME_ECLASS=1
 
 : "${RUST_MIN_VER:=1.95.0}"
 
-inherit desktop multiprocessing rust xdg
+inherit craft-extras desktop multiprocessing rust shell-completion xdg
 
 # @ECLASS_VARIABLE: CRAFT_REPO
 # @PRE_INHERIT
@@ -53,6 +53,24 @@ inherit desktop multiprocessing rust xdg
 # @DESCRIPTION:
 # Paquetes de cargo a compilar (array), p. ej. ( foo foo-cli ).
 
+# @ECLASS_VARIABLE: CRAFT_FEATURES
+# @DEFAULT_UNSET
+# @DESCRIPTION:
+# Opciones de cargo (array), siempre como paquete/opción. Se rellena en el
+# src_compile del ebuild, antes de llamar a craft-cargohome_src_compile.
+
+# @ECLASS_VARIABLE: CRAFT_NO_DEFAULT_FEATURES
+# @DEFAULT_UNSET
+# @DESCRIPTION:
+# Si tiene algún valor, no se activan las opciones por defecto de la app: solo
+# las de CRAFT_FEATURES. Hace falta para que los USE también puedan quitar.
+
+# @ECLASS_VARIABLE: CRAFT_MANPAGES
+# @DEFAULT_UNSET
+# @DESCRIPTION:
+# Si tiene algún valor, genera las páginas man y el autocompletado de ${PN}-cli
+# (las apps que traen el ejemplo man-and-completions).
+
 # @ECLASS_VARIABLE: CRAFT_ICON
 # @DEFAULT_UNSET
 # @DESCRIPTION:
@@ -63,6 +81,7 @@ HOMEPAGE="https://github.com/${CRAFT_REPO}"
 SRC_URI="
 	https://github.com/${CRAFT_REPO}/archive/refs/tags/${CRAFT_TAG}.tar.gz -> ${P}.tar.gz
 	https://github.com/${CRAFT_DEPS_REPO}/releases/download/${P}-deps/${P}-deps.tar.xz
+	${CRAFT_EXTRAS_URI}
 "
 S="${WORKDIR}/${CRAFT_REPO#*/}-${CRAFT_TAG#v}"
 
@@ -84,14 +103,26 @@ RDEPEND="${DEPEND}"
 craft-cargohome_src_configure() {
 	export CARGO_HOME="${WORKDIR}/cargo-home"
 	export CARGO_NET_OFFLINE=true
+	craft-extras_export
 }
 
 craft-cargohome_src_compile() {
 	[[ ${#CRAFT_PKGS[@]} -gt 0 ]] || die "${ECLASS}: CRAFT_PKGS vacío"
 	local p args=()
 	for p in "${CRAFT_PKGS[@]}"; do args+=( -p "${p}" ); done
+	[[ -n ${CRAFT_NO_DEFAULT_FEATURES} ]] && args+=( --no-default-features )
+	if [[ ${#CRAFT_FEATURES[@]} -gt 0 ]]; then
+		args+=( --features "$(printf '%s,' "${CRAFT_FEATURES[@]}")" )
+	fi
+	einfo "cargo build ${args[*]}"
 	cargo build --release --offline --frozen -j"$(makeopts_jobs)" \
 		"${args[@]}" --bins || die "cargo build failed"
+
+	if [[ -n ${CRAFT_MANPAGES} ]]; then
+		cargo build --release --offline --frozen -j"$(makeopts_jobs)" \
+			-p "${PN}-cli" --example man-and-completions || die "cargo build failed (man)"
+		target/release/examples/man-and-completions "${T}"/cli-docs || die
+	fi
 }
 
 craft-cargohome_src_install() {
@@ -103,19 +134,44 @@ craft-cargohome_src_install() {
 	done < <(find target/release -maxdepth 1 -type f -executable -print0)
 
 	# .desktop: los del propio proyecto, nunca los de vendor/
-	local desktop icon
+	local icon
 	while IFS= read -r -d '' f; do
 		domenu "${f}"
 		[[ -z ${icon} ]] && icon=$(sed -n 's/^Icon=//p' "${f}")
 	done < <(find packaging assets -name '*.desktop' -not -path '*/vendor/*' -print0 2>/dev/null)
 
-	# Iconos: árbol hicolor del repo si existe; si no, CRAFT_ICON
-	local hc
-	hc=$(find assets packaging -type d -name hicolor -not -path '*/vendor/*' 2>/dev/null | head -n1)
-	if [[ -n ${hc} ]]; then
+	# Tipos de archivo (para abrir documentos con doble clic), ficha y miniaturas
+	local dir name
+	while IFS= read -r -d '' f; do
+		dir=/usr/share/metainfo name=${f##*/}
+		case ${name} in
+			*.mime.xml) dir=/usr/share/mime/packages name=${name%.mime.xml}.xml ;;
+			*.thumbnailer) dir=/usr/share/thumbnailers ;;
+			*) name=${name%.in} ;;
+		esac
+		sed -e "s/@VERSION@/${PV}/g" -e "s/@DATE@/2026-12-29/g" "${f}" > "${T}/${name}" || die
+		insinto "${dir}"
+		doins "${T}/${name}"
+	done < <(find packaging/linux assets/platforms/linux -maxdepth 1 \( -name '*.mime.xml' \
+		-o -name '*.metainfo.xml' -o -name '*.metainfo.xml.in' -o -name '*.thumbnailer' \) \
+		-print0 2>/dev/null)
+
+	if [[ -n ${CRAFT_MANPAGES} ]]; then
+		doman "${T}"/cli-docs/*.1
+		newbashcomp "${T}/cli-docs/${PN}-cli.bash" "${PN}-cli"
+		dozshcomp "${T}/cli-docs/_${PN}-cli"
+		dofishcomp "${T}/cli-docs/${PN}-cli.fish"
+	fi
+
+	# Iconos: todos los árboles hicolor del repo (SolidCraft tiene uno para la
+	# app y otro para sus documentos); si no hay ninguno, CRAFT_ICON
+	local hc hay=
+	while IFS= read -r -d '' hc; do
 		insinto /usr/share/icons
 		doins -r "${hc}"
-	elif [[ -n ${CRAFT_ICON} && -f ${CRAFT_ICON} ]]; then
+		hay=1
+	done < <(find assets packaging -type d -name hicolor -not -path '*/vendor/*' -print0 2>/dev/null)
+	if [[ -z ${hay} && -n ${CRAFT_ICON} && -f ${CRAFT_ICON} ]]; then
 		newicon -s 256 "${CRAFT_ICON}" "${icon:-${PN}}.png"
 	fi
 

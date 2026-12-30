@@ -17,6 +17,7 @@ EGIT_SUBMODULES=()
 LICENSE="GPL-2 GPL-2+ LGPL-2.1+ BSD MIT"
 # dsp56300 llega como libreria estatica precompilada por el autor de xemu.
 SLOT="0"
+IUSE="alsa jack +pipewire pulseaudio renderdoc"
 RESTRICT="test"
 
 RDEPEND="
@@ -26,7 +27,6 @@ RDEPEND="
 	media-libs/libsamplerate
 	media-libs/libsdl3
 	media-libs/vulkan-loader
-	media-video/pipewire:=
 	net-libs/libpcap
 	net-libs/libslirp
 	net-misc/curl
@@ -34,6 +34,11 @@ RDEPEND="
 	virtual/zlib:=
 	x11-libs/gtk+:3
 	x11-libs/pixman
+	alsa? ( media-libs/alsa-lib )
+	jack? ( virtual/jack )
+	pipewire? ( media-video/pipewire:= )
+	pulseaudio? ( media-libs/libpulse )
+	renderdoc? ( media-gfx/renderdoc )
 "
 DEPEND="
 	${RDEPEND}
@@ -108,6 +113,12 @@ src_configure() {
 		--disable-download
 		--disable-werror
 		--disable-docs
+		# Sin esto se activan solos según lo que haya instalado
+		$(use_enable alsa)
+		$(use_enable jack)
+		$(use_enable pipewire)
+		$(use_enable pulseaudio pa)
+		$(use_enable renderdoc)
 		--extra-cflags="-DXBOX=1 -Wno-error=redundant-decls ${CFLAGS}"
 		--extra-ldflags="${LDFLAGS}"
 	)

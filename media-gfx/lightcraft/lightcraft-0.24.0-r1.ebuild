@@ -6,6 +6,7 @@ EAPI=8
 RUST_MIN_VER="1.95.0"
 # Desde la 0.23.0 usa varios commits de craft-libs a la vez: con CRATES y
 # GIT_CRATES (craft-gitdeps) solo cabe uno por crate y cargo no resuelve.
+CRAFT_FONTS_REV="b076417b5880bd4154bd22f00695b1d28c6bea83"
 inherit craft-cargohome optfeature
 
 DESCRIPTION="Open-source photo editor and raw developer (Lightroom-style), written in Rust"
@@ -21,7 +22,8 @@ LICENSE+="
 	MPL-2.0 UoI-NCSA Unicode-3.0 ZLIB
 "
 KEYWORDS="~amd64"
-IUSE="heif"
+IUSE+=" +denoise +heif +rawnind"
+REQUIRED_USE="rawnind? ( denoise )"
 # Los tests necesitan colecciones de fotos RAW de prueba que no vienen en el tarball
 RESTRICT="mirror test"
 
@@ -39,24 +41,17 @@ QA_FLAGS_IGNORED="usr/bin/.*"
 CRAFT_PKGS=( lightcraft lightcraft-cli )
 
 src_compile() {
-	local args=( -p lightcraft -p lightcraft-cli --bins )
-	use heif && args+=( --features heif )
-	cargo build --release --offline --frozen -j"$(makeopts_jobs)" \
-		"${args[@]}" || die "cargo build failed"
-}
-
-src_install() {
-	# Binarios, .desktop, iconos hicolor y documentación
-	craft-cargohome_src_install
-
-	local app_id=ai.storyteller.lightcraft
-	insinto /usr/share/mime/packages
-	newins packaging/linux/${app_id}.mime.xml ${app_id}.xml
-
-	sed -e "s/@VERSION@/${PV}/g" -e "s/@DATE@/2026-12-13/g" \
-		packaging/linux/${app_id}.metainfo.xml.in > "${T}"/${app_id}.metainfo.xml || die
-	insinto /usr/share/metainfo
-	doins "${T}"/${app_id}.metainfo.xml
+	# Todas las opciones de la app tienen su USE
+	local CRAFT_NO_DEFAULT_FEATURES=1
+	local CRAFT_FEATURES=(
+		$(usev denoise lightcraft/denoise)
+		$(usev denoise lightcraft-cli/denoise)
+		$(usev heif lightcraft/heif)
+		$(usev heif lightcraft-cli/heif)
+		$(usev rawnind lightcraft/rawnind-model)
+		$(usev rawnind lightcraft-cli/rawnind-model)
+	)
+	craft-cargohome_src_compile
 }
 
 pkg_postinst() {

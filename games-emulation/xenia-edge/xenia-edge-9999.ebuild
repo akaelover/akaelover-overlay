@@ -28,7 +28,7 @@ EGIT_SUBMODULES=(
 
 LICENSE="BSD"
 SLOT="0"
-IUSE="+lto"
+IUSE="gpu-trace +lto tools"
 RESTRICT="test"
 
 # SDL3 y wxWidgets van empaquetados como submodulos (asi los prueba upstream).
@@ -111,7 +111,8 @@ src_configure() {
 
 	local mycmakeargs=(
 		-DXENIA_BUILD_TESTS=OFF
-		-DXENIA_BUILD_MISC=OFF
+		-DXENIA_BUILD_MISC=$(usex tools)
+		-DXENIA_ENABLE_GPU_TRACE=$(usex gpu-trace)
 		-DXENIA_ENABLE_LTO=$(usex lto)
 		-DPython3_EXECUTABLE="${PYTHON}"
 	)
@@ -138,5 +139,16 @@ src_install() {
 		newicon -s ${s} assets/icon/${s}.png xenia_edge.png
 	done
 
+	if use tools; then
+		# En su carpeta: Canary y Edge les ponen los mismos nombres
+		exeinto /usr/libexec/${PN}
+		find "${BUILD_DIR}" -type f -executable -name 'xenia-*' -not -path '*/CMakeFiles/*' \
+			-print0 > "${T}"/tools || die
+		[[ -s ${T}/tools ]] || die "no encuentro las herramientas"
+		local tool
+		while IFS= read -r -d '' tool; do
+			doexe "${tool}"
+		done < "${T}"/tools
+	fi
 	dodoc README.md
 }

@@ -24,6 +24,7 @@ EGIT_SUBMODULES=(
 
 LICENSE="BSD"
 SLOT="0"
+IUSE="gpu-trace tools"
 RESTRICT="test"
 
 RDEPEND="
@@ -72,7 +73,8 @@ src_configure() {
 
 	local mycmakeargs=(
 		-DXENIA_BUILD_TESTS=OFF
-		-DXENIA_BUILD_MISC=OFF
+		-DXENIA_BUILD_MISC=$(usex tools)
+		-DXENIA_ENABLE_GPU_TRACE=$(usex gpu-trace)
 		-DPython3_EXECUTABLE="${PYTHON}"
 	)
 	cmake_src_configure
@@ -98,6 +100,17 @@ src_install() {
 		newicon -s ${s} assets/icon/${s}.png xenia_canary.png
 	done
 
+	if use tools; then
+		# En su carpeta: Canary y Edge les ponen los mismos nombres
+		exeinto /usr/libexec/${PN}
+		find "${BUILD_DIR}" -type f -executable -name 'xenia-*' -not -path '*/CMakeFiles/*' \
+			-print0 > "${T}"/tools || die
+		[[ -s ${T}/tools ]] || die "no encuentro las herramientas"
+		local tool
+		while IFS= read -r -d '' tool; do
+			doexe "${tool}"
+		done < "${T}"/tools
+	fi
 	dodoc README.md
 }
 

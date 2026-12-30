@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE pkgmetadata SYSTEM "https://www.gentoo.org/dtd/metadata.dtd">
+<pkgmetadata>
+	<maintainer type="person">
+		<name>Juan Pedro</name>
+		<email>juanpedro@tuta.io</email>
+	</maintainer>
+	<use>
+		<flag name="fonts">Embed the craft-fonts typefaces that official builds include</flag>
+		<flag name="wasm-plugins">Support for sandboxed WebAssembly plugins</flag>
+	</use>
+	<upstream>
+		<remote-id type="github">storytold/craft-anything</remote-id>
+		<bugs-to>https://github.com/storytold/craft-anything/issues</bugs-to>
+	</upstream>
+</pkgmetadata>

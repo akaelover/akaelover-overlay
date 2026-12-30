@@ -21,12 +21,11 @@ EGIT_SUBMODULES=(
 LICENSE="GPL-2+ Apache-2.0 BSD BSD-2 LGPL-2.1+ MIT MPL-2.0 ZLIB"
 SLOT="0"
 KEYWORDS=""
-IUSE="+alsa discord +evdev +ffmpeg +gui +mgba +pulseaudio +retroachievements +sdl +upnp"
+IUSE="+bluetooth +cubeb discord +evdev +ffmpeg +gui llvm lto +mgba +nls +retroachievements +sdl telemetry +upnp +vulkan"
 RESTRICT="test"
 
 RDEPEND="
 	dev-libs/hidapi
-	media-libs/cubeb
 	media-libs/libglvnd[X]
 	net-misc/curl
 	virtual/libudev:=
@@ -34,14 +33,15 @@ RDEPEND="
 	x11-libs/libX11
 	x11-libs/libXi
 	x11-libs/libXrandr
-	alsa? ( media-libs/alsa-lib )
+	bluetooth? ( net-wireless/bluez:= )
+	cubeb? ( media-libs/cubeb )
 	evdev? ( dev-libs/libevdev )
 	ffmpeg? ( media-video/ffmpeg:= )
 	gui? (
 		dev-qt/qtbase:6[gui,widgets]
 		dev-qt/qtsvg:6
 	)
-	pulseaudio? ( media-libs/libpulse )
+	llvm? ( llvm-core/llvm:= )
 	sdl? ( media-libs/libsdl3 )
 	upnp? ( net-libs/miniupnpc:= )
 "
@@ -90,16 +90,18 @@ src_configure() {
 		-DBUILD_SHARED_LIBS=OFF
 		-DDISTRIBUTOR="akaelover-overlay"
 		-DENABLE_AUTOUPDATE=OFF
-		-DENABLE_ANALYTICS=OFF
+		-DENABLE_ANALYTICS=$(usex telemetry)
 		-DENABLE_TESTS=OFF
-		-DENABLE_LLVM=OFF
-		-DENABLE_LTO=OFF
+		-DENABLE_LLVM=$(usex llvm)
+		-DENABLE_LTO=$(usex lto)
 		-DENABLE_CCACHE=OFF
 		-DENABLE_CLI_TOOL=ON
 		-DENABLE_NOGUI=ON
 		-DENABLE_QT=$(usex gui)
-		-DENABLE_ALSA=$(usex alsa)
-		-DENABLE_PULSEAUDIO=$(usex pulseaudio)
+		-DENABLE_BLUEZ=$(usex bluetooth)
+		-DENABLE_CUBEB=$(usex cubeb)
+		-DENABLE_LOCALIZATION=$(usex nls)
+		-DENABLE_VULKAN=$(usex vulkan)
 		-DENABLE_EVDEV=$(usex evdev)
 		-DENABLE_SDL=$(usex sdl)
 		-DENCODE_FRAMEDUMPS=$(usex ffmpeg)
@@ -120,6 +122,14 @@ src_configure() {
 		# Descargado en src_unpack
 		-DFETCHCONTENT_SOURCE_DIR_GLSLANG="${WORKDIR}/glslang"
 	)
+	# El LLVM más nuevo instalado: Gentoo lo pone en su propio prefijo
+	if use llvm; then
+		local llvmcmake
+		llvmcmake=$(ls -d "${ESYSROOT}"/usr/lib/llvm/*/$(get_libdir)/cmake/llvm 2>/dev/null \
+			| sort -V | tail -n1)
+		[[ -n ${llvmcmake} ]] || die "no encuentro LLVM"
+		mycmakeargs+=( -DLLVM_DIR="${llvmcmake}" )
+	fi
 	use mgba && mycmakeargs+=( -DFETCHCONTENT_SOURCE_DIR_MGBA="${WORKDIR}/mgba" )
 
 	cmake_src_configure

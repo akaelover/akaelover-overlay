@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE pkgmetadata SYSTEM "https://www.gentoo.org/dtd/metadata.dtd">
+<pkgmetadata>
+	<maintainer type="person">
+		<name>Juan Pedro</name>
+		<email>juanpedro@tuta.io</email>
+	</maintainer>
+	<use>
+		<flag name="cadir">Import FreeCAD, Rhino, OpenUSD and IGES bodies as exact shapes</flag>
+		<flag name="mesh-convert">Convert meshes to solids and repair them</flag>
+		<flag name="profile">Built-in profiler (records nothing until asked)</flag>
+		<flag name="raytrace">Ray traced rendering on the CPU</flag>
+		<flag name="render-library">Bundle the materials and scenes for rendering</flag>
+		<flag name="usage-stats">Anonymous usage statistics sent to the developers</flag>
+	</use>
+	<upstream>
+		<remote-id type="github">tangency-labs/solidcraft</remote-id>
+		<bugs-to>https://github.com/tangency-labs/solidcraft/issues</bugs-to>
+	</upstream>
+</pkgmetadata>

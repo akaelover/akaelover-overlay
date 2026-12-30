@@ -6,8 +6,18 @@
 		<name>Juan Pedro</name>
 	</maintainer>
 	<use>
+		<flag name="camera">Camera support through <pkg>dev-qt/qtmultimedia</pkg></flag>
+		<flag name="cubeb">Enable the cubeb audio backend</flag>
 		<flag name="discord">Enable Discord Rich Presence</flag>
 		<flag name="game-devices-udev">Install udev rules for game controllers (<pkg>games-util/game-device-udev-rules</pkg>)</flag>
+		<flag name="llvm">Disassemble the recompiled code with LLVM (debugging)</flag>
+		<flag name="opengl">Enable the OpenGL renderer</flag>
+		<flag name="room">Host multiplayer rooms, also with a standalone room server</flag>
+		<flag name="sdl">Build the command line frontend</flag>
 		<flag name="sdl3">Pull in <pkg>media-libs/libsdl3</pkg> as a runtime dependency</flag>
+		<flag name="usb">GameCube controller adapter through libusb</flag>
+		<flag name="web-applet">Web applet through <pkg>dev-qt/qtwebengine</pkg></flag>
+		<flag name="web-service">Online services: multiplayer lobby</flag>
+		<flag name="wifi">Show the real Wi-Fi signal inside games</flag>
 	</use>
 </pkgmetadata>

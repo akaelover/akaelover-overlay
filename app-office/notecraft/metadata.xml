@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE pkgmetadata SYSTEM "https://www.gentoo.org/dtd/metadata.dtd">
+<pkgmetadata>
+	<maintainer type="person">
+		<name>Juan Pedro</name>
+		<email>juanpedro@tuta.io</email>
+	</maintainer>
+	<use>
+		<flag name="cups">Install the Send to NoteCraft virtual printer</flag>
+		<flag name="demo">Install the welcome notebook</flag>
+		<flag name="voice">Dictation and audio recording, with whisper.cpp and a speech model</flag>
+	</use>
+	<upstream>
+		<remote-id type="github">AlienTechSoftware/notecraft</remote-id>
+		<bugs-to>https://github.com/AlienTechSoftware/notecraft/issues</bugs-to>
+	</upstream>
+</pkgmetadata>

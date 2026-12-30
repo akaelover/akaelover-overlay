@@ -19,8 +19,11 @@ LICENSE="GPL-2+ BSD MIT ZLIB Boost-1.0 Apache-2.0 LGPL-2.1+"
 # ffmpeg llega como libreria estatica precompilada por el proyecto
 # (Vita3K/ffmpeg-core), igual que en sus builds oficiales.
 SLOT="0"
-IUSE="lto"
-RESTRICT="test"
+IUSE="discord lto"
+# El SDK de Discord es privativo
+LICENSE+=" discord? ( all-rights-reserved )"
+RESTRICT="test discord? ( bindist )"
+QA_PREBUILT="usr/lib*/libdiscord_game_sdk.so"
 
 # Casi todo (SDL3, dynarmic, glslang, SPIRV-Cross, fmt, spdlog...) va como
 # submodulo; del sistema se usan Qt 6 (>= 6.11), OpenSSL y curl.
@@ -61,6 +64,18 @@ src_unpack() {
 	curl -fsSL -o "${WORKDIR}/ffmpeg.zip" \
 		"https://github.com/Vita3K/ffmpeg-core/releases/download/${sha:0:7}/ffmpeg-linux-x64.zip" \
 		|| die "no se ha podido bajar ffmpeg-linux-x64.zip (${sha:0:7})"
+
+	# CMake lo bajaría al configurar; se usa la misma dirección y suma que pide
+	if use discord; then
+		local lista="${S}/external/CMakeLists.txt" uri suma
+		uri=$(grep -oE 'https://[^ ]*/discord_game_sdk\.zip' "${lista}" | head -n1)
+		suma=$(grep -A4 'discord_game_sdk\.zip$' "${lista}" | grep -oE 'SHA256=[0-9a-f]{64}' | head -n1)
+		[[ -n ${uri} && -n ${suma} ]] || die "no encuentro el SDK de Discord en ${lista}"
+		curl -fsSL -o "${WORKDIR}/discord_game_sdk.zip" "${uri}" \
+			|| die "no se ha podido bajar el SDK de Discord"
+		echo "${suma#SHA256=}  ${WORKDIR}/discord_game_sdk.zip" | sha256sum -c --quiet - \
+			|| die "el SDK de Discord no es el que espera Vita3K"
+	fi
 }
 
 src_prepare() {
@@ -78,10 +93,12 @@ src_prepare() {
 src_configure() {
 	mkdir -p "${BUILD_DIR}/external" || die
 	cp "${WORKDIR}/ffmpeg.zip" "${BUILD_DIR}/external/ffmpeg.zip" || die
+	if use discord; then
+		cp "${WORKDIR}/discord_game_sdk.zip" "${BUILD_DIR}/external/" || die
+	fi
 
 	local mycmakeargs=(
-		# Descargaria el SDK privativo de Discord.
-		-DUSE_DISCORD_RICH_PRESENCE=OFF
+		-DUSE_DISCORD_RICH_PRESENCE=$(usex discord)
 		-DVITA3K_FORCE_SYSTEM_BOOST=ON
 		-DBUILD_TESTING=OFF
 		# El eclass pone BUILD_SHARED_LIBS=ON; Vita3K enlaza todos sus

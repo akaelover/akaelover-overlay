@@ -7,8 +7,14 @@
 	</maintainer>
 	<use>
 		<flag name="cubeb">Enable the cubeb audio backend</flag>
+		<flag name="discord">Enable Discord Rich Presence</flag>
 		<flag name="ffmpeg">Enable video and audio dumping through <pkg>media-video/ffmpeg-compat</pkg> (FFmpeg 7.x)</flag>
+		<flag name="gdb">GDB stub to debug the emulated program</flag>
+		<flag name="libretro">Also build the libretro core for RetroArch</flag>
 		<flag name="room">Build the multiplayer room server, also as a standalone binary</flag>
+		<flag name="scripting">RPC server to control the emulator from scripts</flag>
+		<flag name="usb">GameCube controller adapter through libusb</flag>
+		<flag name="web-service">Online services: public multiplayer room list</flag>
 	</use>
 	<upstream>
 		<remote-id type="github">azahar-emu/azahar</remote-id>

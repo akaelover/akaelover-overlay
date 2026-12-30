@@ -5,6 +5,10 @@
 		<email>juanpedro@tuta.io</email>
 		<name>Juan Pedro</name>
 	</maintainer>
+	<use>
+		<flag name="gpu-trace">Allow recording GPU traces</flag>
+		<flag name="tools">Developer tools: trace viewer, shader compiler, vfs-dump</flag>
+	</use>
 	<upstream>
 		<remote-id type="github">xenia-canary/xenia-canary</remote-id>
 		<bugs-to>https://github.com/xenia-canary/xenia-canary/issues</bugs-to>

@@ -879,7 +879,8 @@ declare -A GIT_CRATES=(
 
 RUST_MIN_VER="1.95.0"
 
-inherit cargo craft-gitdeps desktop optfeature xdg
+CRAFT_FONTS_REV="24784f1552471dad877558495d2f3acfc50430c5"
+inherit cargo craft-extras craft-gitdeps desktop optfeature shell-completion xdg
 
 DESCRIPTION="User interface design and prototyping (Figma-style), written in Rust"
 HOMEPAGE="
@@ -889,6 +890,7 @@ HOMEPAGE="
 SRC_URI="
 	https://github.com/storytold/figcraft/archive/refs/tags/v${PV}.tar.gz -> ${P}.tar.gz
 	${CARGO_CRATE_URIS}
+	${CRAFT_EXTRAS_URI}
 "
 
 LICENSE="|| ( Apache-2.0 MIT ) OFL-1.1"
@@ -900,7 +902,7 @@ LICENSE+="
 "
 SLOT="0"
 KEYWORDS="~amd64"
-IUSE="server"
+IUSE+=" server"
 # Los tests necesitan ficheros de prueba que no vienen en el tarball
 RESTRICT="test"
 
@@ -962,8 +964,17 @@ src_prepare() {
 	fi
 }
 
+src_configure() {
+	craft-extras_export
+	cargo_src_configure
+}
+
 src_compile() {
 	cargo_src_compile -p figcraft -p figcraft-cli $(usev server "-p figcraft-server") --bins
+	# Páginas man y autocompletado de figcraft-cli (en su propia pasada, como el proyecto)
+	cargo_src_compile -p figcraft-cli --example man-and-completions
+
+	"$(cargo_target_dir)"/examples/man-and-completions "${T}"/cli-docs || die
 }
 
 src_install() {
@@ -983,6 +994,11 @@ src_install() {
 
 	insinto /usr/share/icons
 	doins -r assets/app-icon/hicolor
+
+	doman "${T}"/cli-docs/*.1
+	newbashcomp "${T}"/cli-docs/figcraft-cli.bash figcraft-cli
+	dozshcomp "${T}"/cli-docs/_figcraft-cli
+	dofishcomp "${T}"/cli-docs/figcraft-cli.fish
 
 	dodoc README.md NOTICE ATTRIBUTION.md
 }

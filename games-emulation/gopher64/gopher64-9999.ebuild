@@ -18,6 +18,7 @@ LICENSE+="
 	MPL-2.0 OFL-1.1 Unicode-3.0 ZLIB
 "
 SLOT="0"
+IUSE="+gui"
 
 # SDL3 y SDL3_ttf se compilan estáticos desde los crates (upstream lo fuerza);
 # estas son las librerías que SDL carga en tiempo de ejecución
@@ -85,7 +86,8 @@ src_configure() {
 	[[ -n ${libclang} ]] || die "no se encontró libclang.so"
 	export LIBCLANG_PATH="${libclang%/*}"
 
-	cargo_src_configure
+	local myfeatures=( $(usev gui) )
+	cargo_src_configure --no-default-features
 }
 
 src_compile() {
@@ -102,6 +104,6 @@ src_install() {
 	for size in 128 256 512; do
 		newicon -s ${size} data/icon/gopher64_${size}x${size}.png gopher64.png
 	done
-	make_desktop_entry gopher64 Gopher64 gopher64 "Game;Emulator;"
+	use gui && make_desktop_entry gopher64 Gopher64 gopher64 "Game;Emulator;"
 	dodoc README.md
 }

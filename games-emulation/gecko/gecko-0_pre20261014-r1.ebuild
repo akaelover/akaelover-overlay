@@ -879,6 +879,7 @@ LICENSE+="
 "
 SLOT="0"
 KEYWORDS="~amd64"
+IUSE="renderdoc +scripting"
 
 # SDL3 se compila estático desde el código del crate sdl3-src:
 # hacen falta las cabeceras de los backends que queremos que tenga
@@ -888,6 +889,7 @@ COMMON_DEPEND="
 "
 RDEPEND="
 	${COMMON_DEPEND}
+	renderdoc? ( media-gfx/renderdoc )
 	dev-libs/wayland
 	media-libs/vulkan-loader
 	x11-libs/libX11
@@ -953,6 +955,15 @@ src_prepare() {
 	grep -q "${GECKO_COMMIT}" crates/app/build.rs || die "no se pudo fijar la versión"
 
 	default
+}
+
+src_configure() {
+	local myfeatures=(
+		$(usev scripting tinyapp/scripting)
+		$(usev renderdoc tinyapp/renderdoc-capture)
+		$(usev renderdoc debugger/renderdoc-capture)
+	)
+	cargo_src_configure
 }
 
 src_install() {

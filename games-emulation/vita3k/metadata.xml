@@ -5,6 +5,10 @@
 		<email>juanpedro@tuta.io</email>
 		<name>Juan Pedro</name>
 	</maintainer>
+	<use>
+		<flag name="discord">Enable Discord Rich Presence (downloads the proprietary Discord SDK)</flag>
+		<flag name="lto">Link time optimization (needs clang)</flag>
+	</use>
 	<upstream>
 		<remote-id type="github">Vita3K/Vita3K</remote-id>
 		<bugs-to>https://github.com/Vita3K/Vita3K/issues</bugs-to>

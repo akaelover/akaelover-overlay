@@ -17,7 +17,7 @@ LICENSE="MIT"
 # Licencias de los crates de Rust (en un ebuild live no se pueden listar)
 LICENSE+=" Apache-2.0 BSD Boost-1.0 ISC MPL-2.0 Unicode-3.0 ZLIB"
 SLOT="0"
-IUSE="nes sms"
+IUSE="+mcp nes sms"
 
 RDEPEND="
 	media-libs/alsa-lib
@@ -44,7 +44,10 @@ src_configure() {
 	# Nucleos SMS y NES: los propios autores los marcan como inmaduros.
 	local myfeatures=(
 		$(usev nes missingno/nes)
+		$(usev nes missingno-debugger/nes)
 		$(usev sms missingno/sms)
+		$(usev sms missingno-debugger/sms)
+		$(usev mcp missingno-debugger/mcp)
 	)
 	cargo_src_configure
 }

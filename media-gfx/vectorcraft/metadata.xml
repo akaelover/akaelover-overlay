@@ -5,6 +5,10 @@
 		<name>Juan Pedro</name>
 		<email>juanpedro@tuta.io</email>
 	</maintainer>
+	<use>
+		<flag name="accessibility">Screen reader support through AccessKit</flag>
+		<flag name="fonts">Embed the craft-fonts typefaces that official builds include</flag>
+	</use>
 	<upstream>
 		<remote-id type="github">storytold/vectorcraft</remote-id>
 		<bugs-to>https://github.com/storytold/vectorcraft/issues</bugs-to>

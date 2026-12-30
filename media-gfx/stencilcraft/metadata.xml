@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE pkgmetadata SYSTEM "https://www.gentoo.org/dtd/metadata.dtd">
+<pkgmetadata>
+	<maintainer type="person">
+		<name>Juan Pedro</name>
+		<email>juanpedro@tuta.io</email>
+	</maintainer>
+	<use>
+		<flag name="bluetooth">Send jobs to cutters over Bluetooth</flag>
+		<flag name="fonts">Embed the craft-fonts typefaces that official builds include</flag>
+		<flag name="nls">Embed the interface translations from craft-i18n; without it the interface is English only</flag>
+		<flag name="serial">Control machines on serial ports from stencilcraft-cli</flag>
+		<flag name="usb">Send jobs to cutters over USB</flag>
+	</use>
+	<upstream>
+		<remote-id type="github">storytold/stencilcraft</remote-id>
+		<bugs-to>https://github.com/storytold/stencilcraft/issues</bugs-to>
+	</upstream>
+</pkgmetadata>

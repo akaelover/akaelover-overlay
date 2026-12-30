@@ -14,20 +14,19 @@ S="${WORKDIR}"
 LICENSE="ISC"
 SLOT="0"
 KEYWORDS="~amd64"
-IUSE="alsa ao lto openal oss +pulseaudio +sdl +udev"
-REQUIRED_USE="|| ( alsa ao openal oss pulseaudio sdl )"
+IUSE="accuracy +chd +librashader lto qt6"
 
 RDEPEND="
 	virtual/opengl
-	x11-libs/gtk+:3[X]
 	x11-libs/libX11
 	x11-libs/libXrandr
-	alsa? ( media-libs/alsa-lib )
-	ao? ( media-libs/libao )
-	openal? ( media-libs/openal )
-	pulseaudio? ( media-libs/libpulse )
-	sdl? ( media-libs/libsdl3 )
-	udev? ( virtual/libudev:= )
+	librashader? (
+		media-libs/librashader
+		media-libs/slang-shaders
+	)
+	qt6? ( dev-qt/qtbase:6[gui,widgets] )
+	!qt6? ( x11-libs/gtk+:3[X] )
+	media-libs/libsdl3
 "
 DEPEND="${RDEPEND}"
 BDEPEND="virtual/pkgconfig"
@@ -43,17 +42,14 @@ src_configure() {
 		-DENABLE_CCACHE=OFF
 		-DENABLE_IPO=$(usex lto)
 		-DARES_BUILD_OPTIONAL_TARGETS=OFF
-		# librashader y slang-shaders no estan en el arbol de Gentoo; si
-		# instalas librashader por tu cuenta, ares lo carga en tiempo de ejecucion.
-		-DARES_ENABLE_LIBRASHADER=OFF
+		-DARES_ENABLE_LIBRASHADER=$(usex librashader)
+		# Los shaders van en su paquete (media-libs/slang-shaders); ares los
+		# busca en /usr/share/libretro/shaders/shaders_slang si no trae copia.
 		-DARES_BUNDLE_SHADERS=OFF
-		-DARES_ENABLE_ALSA=$(usex alsa)
-		-DARES_ENABLE_AO=$(usex ao)
-		-DARES_ENABLE_OPENAL=$(usex openal)
-		-DARES_ENABLE_OSS=$(usex oss)
-		-DARES_ENABLE_PULSEAUDIO=$(usex pulseaudio)
-		-DARES_ENABLE_SDL=$(usex sdl)
-		-DARES_ENABLE_UDEV=$(usex udev)
+		-DARES_ENABLE_CHD=$(usex chd)
+		-DARES_PROFILE_ACCURACY=$(usex accuracy)
+		-DUSE_QT6=$(usex qt6)
+		-DARES_ENABLE_SDL=ON
 	)
 	cmake_src_configure
 }

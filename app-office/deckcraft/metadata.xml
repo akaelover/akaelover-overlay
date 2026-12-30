@@ -5,6 +5,10 @@
 		<name>Juan Pedro</name>
 		<email>juanpedro@tuta.io</email>
 	</maintainer>
+	<use>
+		<flag name="fonts">Embed the craft-fonts typefaces that official builds include</flag>
+		<flag name="nls">Embed the interface translations from craft-i18n; without it the interface is English only</flag>
+	</use>
 	<upstream>
 		<remote-id type="github">storytold/deckcraft</remote-id>
 		<bugs-to>https://github.com/storytold/deckcraft/issues</bugs-to>

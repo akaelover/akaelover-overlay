@@ -6,7 +6,10 @@
 		<email>juanpedro@tuta.io</email>
 	</maintainer>
 	<use>
-		<flag name="heif">Enable opening HEIC/HEIF photos (pure-Rust decoder)</flag>
+		<flag name="denoise">AI noise reduction for RAW photos</flag>
+		<flag name="fonts">Embed the craft-fonts typefaces that official builds include</flag>
+		<flag name="heif">Open HEIC/HEIF photos</flag>
+		<flag name="rawnind">Include the RawNIND noise reduction model support</flag>
 	</use>
 	<upstream>
 		<remote-id type="github">storytold/lightcraft</remote-id>

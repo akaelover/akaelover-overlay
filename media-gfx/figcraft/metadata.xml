@@ -6,7 +6,8 @@
 		<email>juanpedro@tuta.io</email>
 	</maintainer>
 	<use>
-		<flag name="server">Build figcraft-server, the self-hosted collaboration server (preview)</flag>
+		<flag name="fonts">Embed the craft-fonts typefaces that official builds include</flag>
+		<flag name="server">Build figcraft-server, for editing a file together</flag>
 	</use>
 	<upstream>
 		<remote-id type="github">storytold/figcraft</remote-id>

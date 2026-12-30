@@ -5,6 +5,11 @@
 		<email>juanpedro@tuta.io</email>
 		<name>Juan Pedro</name>
 	</maintainer>
+	<use>
+		<flag name="accuracy">Prefer accuracy over speed in some cores</flag>
+		<flag name="chd">Open CHD disc images</flag>
+		<flag name="librashader">Slang shaders through <pkg>media-libs/librashader</pkg></flag>
+	</use>
 	<upstream>
 		<remote-id type="github">ares-emulator/ares</remote-id>
 		<bugs-to>https://github.com/ares-emulator/ares/issues</bugs-to>

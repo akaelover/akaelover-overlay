@@ -781,7 +781,9 @@ declare -A GIT_CRATES=(
 
 RUST_MIN_VER="1.95.0"
 
-inherit cargo craft-gitdeps desktop optfeature xdg
+CRAFT_FONTS_REV="aced4137c022f1f587624d48e81ec77e1914a9cc"
+CRAFT_I18N_REV="3cb11a36a58c5eabfd3a768448b55fdf086885bf"
+inherit cargo craft-extras craft-gitdeps desktop optfeature shell-completion xdg
 
 DESCRIPTION="PBR texture painting on 3D meshes (Substance Painter-style), written in Rust"
 HOMEPAGE="
@@ -791,6 +793,7 @@ HOMEPAGE="
 SRC_URI="
 	https://github.com/storytold/texturecraft/archive/refs/tags/v${PV}.tar.gz -> ${P}.tar.gz
 	${CARGO_CRATE_URIS}
+	${CRAFT_EXTRAS_URI}
 "
 
 LICENSE="|| ( Apache-2.0 MIT ) OFL-1.1"
@@ -862,8 +865,17 @@ src_prepare() {
 	fi
 }
 
+src_configure() {
+	craft-extras_export
+	cargo_src_configure
+}
+
 src_compile() {
 	cargo_src_compile -p texturecraft -p texturecraft-cli --bins
+	# Páginas man y autocompletado de texturecraft-cli (en su propia pasada, como el proyecto)
+	cargo_src_compile -p texturecraft-cli --example man-and-completions
+
+	"$(cargo_target_dir)"/examples/man-and-completions "${T}"/cli-docs || die
 }
 
 src_install() {
@@ -882,6 +894,11 @@ src_install() {
 
 	insinto /usr/share/icons
 	doins -r assets/app-icon/hicolor
+
+	doman "${T}"/cli-docs/*.1
+	newbashcomp "${T}"/cli-docs/texturecraft-cli.bash texturecraft-cli
+	dozshcomp "${T}"/cli-docs/_texturecraft-cli
+	dofishcomp "${T}"/cli-docs/texturecraft-cli.fish
 
 	dodoc README.md NOTICE ATTRIBUTION.md
 }

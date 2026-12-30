@@ -6,10 +6,24 @@
 		<name>Juan Pedro</name>
 	</maintainer>
 	<use>
+		<flag name="camera">Cámara a través de <pkg>dev-qt/qtmultimedia</pkg></flag>
+		<flag name="cubeb">Salida de audio cubeb</flag>
 		<flag name="discord">Muestra el juego actual en Discord (Rich Presence)</flag>
+		<flag name="framegen">Generación de fotogramas</flag>
+		<flag name="llvm">Desensambla con LLVM el código recompilado (para depurar)</flag>
 		<flag name="lto">Optimización en tiempo de enlazado (ENABLE_LTO de upstream)</flag>
+		<flag name="mcp">Servidor MCP para agentes de IA (viene apagado al arrancar)</flag>
+		<flag name="opengl">Renderizador OpenGL</flag>
 		<flag name="pgo">Compila con clang y el perfil PGO de upstream (eglantine.profdata); necesita LLVM 23 o más nuevo</flag>
+		<flag name="reshade">Efectos de posprocesado ReShade FX</flag>
+		<flag name="room">Salas multijugador y servidor de salas independiente</flag>
+		<flag name="sdl">Versión de línea de comandos</flag>
+		<flag name="switch2">Driver propio para los mandos de Switch 2, con HD Rumble 2</flag>
 		<flag name="udev">Instala las reglas udev para el giroscopio de los mandos</flag>
+		<flag name="usb">Adaptador de mandos de GameCube con libusb</flag>
+		<flag name="web-applet">Applet web con <pkg>dev-qt/qtwebengine</pkg></flag>
+		<flag name="web-service">Servicios en línea: lista de salas</flag>
+		<flag name="wifi">Muestra en los juegos la señal Wi-Fi real</flag>
 	</use>
 	<upstream>
 		<remote-id type="github">Eglantine-Community/Eglantine</remote-id>

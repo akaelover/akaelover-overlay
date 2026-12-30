@@ -6,6 +6,7 @@
 		<name>Juan Pedro</name>
 	</maintainer>
 	<use>
+		<flag name="mcp">MCP server in missingno-debugger, for AI agents</flag>
 		<flag name="nes">Include the Nintendo Entertainment System core</flag>
 		<flag name="sms">Include the Sega Master System core</flag>
 	</use>

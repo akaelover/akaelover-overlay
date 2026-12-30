@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE pkgmetadata SYSTEM "https://www.gentoo.org/dtd/metadata.dtd">
+<pkgmetadata>
+	<maintainer type="person">
+		<email>juanpedro@tuta.io</email>
+		<name>Juan Pedro</name>
+	</maintainer>
+	<use>
+		<flag name="evdev">Controllers through evdev</flag>
+		<flag name="libretro">Also build the libretro core for RetroArch</flag>
+		<flag name="psfplayer">Also build PsfPlayer, a player for PSF game music</flag>
+	</use>
+	<upstream>
+		<remote-id type="github">jpd002/Play-</remote-id>
+	</upstream>
+</pkgmetadata>

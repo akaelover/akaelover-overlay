@@ -10,6 +10,10 @@
 		con JIT basado en Cranelift y renderizado con wgpu.
 		Incluye el lanzador gecko, tinyapp, el depurador y multitool.
 	</longdescription>
+	<use>
+		<flag name="renderdoc">Capture frames with RenderDoc</flag>
+		<flag name="scripting">Luau scripts in gecko-tinyapp</flag>
+	</use>
 	<upstream>
 		<remote-id type="github">ioncodes/gecko</remote-id>
 		<bugs-to>https://github.com/ioncodes/gecko/issues</bugs-to>

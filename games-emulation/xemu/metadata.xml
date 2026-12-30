@@ -5,6 +5,9 @@
 		<email>juanpedro@tuta.io</email>
 		<name>Juan Pedro</name>
 	</maintainer>
+	<use>
+		<flag name="renderdoc">Capture frames with RenderDoc</flag>
+	</use>
 	<upstream>
 		<remote-id type="github">xemu-project/xemu</remote-id>
 		<bugs-to>https://github.com/xemu-project/xemu/issues</bugs-to>

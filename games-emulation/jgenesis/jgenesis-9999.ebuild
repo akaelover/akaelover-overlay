@@ -16,6 +16,7 @@ LICENSE+="
 	MPL-2.0 OFL-1.1 Unicode-3.0 ZLIB
 "
 SLOT="0"
+IUSE="unstable-cores"
 
 RDEPEND="
 	media-libs/libsdl3
@@ -34,10 +35,15 @@ src_unpack() {
 	popd >/dev/null || die
 }
 
-src_compile() {
+src_configure() {
+	local myfeatures=( $(usev unstable-cores jgenesis-gui/unstable-cores) )
 	# SDL3 del sistema en vez de descargarlo y compilarlo (feature por defecto)
+	cargo_src_configure --no-default-features
+}
+
+src_compile() {
 	export CARGO_PROFILE_RELEASE_INCREMENTAL=false
-	cargo_src_compile --package jgenesis-gui --no-default-features
+	cargo_src_compile --package jgenesis-gui
 }
 
 src_install() {

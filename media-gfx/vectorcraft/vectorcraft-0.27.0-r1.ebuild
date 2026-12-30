@@ -930,7 +930,8 @@ declare -A GIT_CRATES=(
 
 RUST_MIN_VER="1.95.0"
 
-inherit cargo craft-gitdeps desktop optfeature xdg
+CRAFT_FONTS_REV="16bbfc3d451fad51971ca3f2a28c1e69e279b67c"
+inherit cargo craft-extras craft-gitdeps desktop optfeature xdg
 
 DESCRIPTION="Vector illustration editor with SVG and PDF (Illustrator-style), written in Rust"
 HOMEPAGE="
@@ -940,6 +941,7 @@ HOMEPAGE="
 SRC_URI="
 	https://github.com/storytold/vectorcraft/archive/refs/tags/v${PV}.tar.gz -> ${P}.tar.gz
 	${CARGO_CRATE_URIS}
+	${CRAFT_EXTRAS_URI}
 "
 
 LICENSE="|| ( Apache-2.0 MIT ) OFL-1.1"
@@ -950,6 +952,7 @@ LICENSE+="
 "
 SLOT="0"
 KEYWORDS="~amd64"
+IUSE+=" +accessibility"
 # Los tests necesitan ficheros de prueba que no vienen en el tarball
 RESTRICT="test"
 
@@ -1011,6 +1014,19 @@ src_prepare() {
 	fi
 }
 
+src_configure() {
+	craft-extras_export
+	# Todas las fuentes dentro del programa. Si no, las busca en una carpeta que
+	# solo existe mientras se compila y se queda sin ellas.
+	export VECTORCRAFT_EMBED_FONTS=1
+
+	local myfeatures=(
+		vectorcraft/wgpu
+		$(usev accessibility vectorcraft/accessibility)
+	)
+	cargo_src_configure --no-default-features
+}
+
 src_compile() {
 	cargo_src_compile -p vectorcraft -p vectorcraft-cli --bins
 }
@@ -1028,6 +1044,9 @@ src_install() {
 		packaging/linux/${app_id}.metainfo.xml.in > "${T}"/${app_id}.metainfo.xml || die
 	insinto /usr/share/metainfo
 	doins "${T}"/${app_id}.metainfo.xml
+
+	insinto /usr/share/thumbnailers
+	doins packaging/linux/${app_id}.thumbnailer
 
 	insinto /usr/share/icons
 	doins -r assets/app-icon/hicolor

@@ -5,6 +5,10 @@
 		<email>juanpedro@tuta.io</email>
 		<name>Juan Pedro</name>
 	</maintainer>
+	<use>
+		<flag name="gtk">Also build the X11 version with GTK+ 2 menus (xnp21kai)</flag>
+		<flag name="i286">Also build the version with the older 80286 CPU core (np2kai)</flag>
+	</use>
 	<upstream>
 		<remote-id type="github">piepacker/np2kai</remote-id>
 		<bugs-to>https://github.com/piepacker/np2kai/issues</bugs-to>

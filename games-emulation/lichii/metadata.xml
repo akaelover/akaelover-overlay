@@ -6,10 +6,21 @@
 		<name>akaelover</name>
 	</maintainer>
 	<use>
+		<flag name="camera">Cámara a través de <pkg>dev-qt/qtmultimedia</pkg></flag>
+		<flag name="cubeb">Salida de audio cubeb</flag>
 		<flag name="discord">Discord Rich Presence</flag>
+		<flag name="framegen">Generación de fotogramas</flag>
+		<flag name="llvm">Desensambla con LLVM el código recompilado (para depurar)</flag>
 		<flag name="lto">Optimización en tiempo de enlazado (ENABLE_LTO; ThinLTO con clang)</flag>
 		<flag name="pgo">Compilar con clang y el perfil PGO de upstream (eglantine.profdata), como las builds -pgo oficiales</flag>
+		<flag name="reshade">Efectos de posprocesado ReShade FX</flag>
+		<flag name="room">Salas multijugador y servidor de salas independiente</flag>
+		<flag name="sdl">Versión de línea de comandos</flag>
 		<flag name="udev">Reglas udev para acceder al giroscopio de los mandos</flag>
+		<flag name="usb">Adaptador de mandos de GameCube con libusb</flag>
+		<flag name="web-applet">Applet web con <pkg>dev-qt/qtwebengine</pkg></flag>
+		<flag name="web-service">Servicios en línea: lista de salas</flag>
+		<flag name="wifi">Muestra en los juegos la señal Wi-Fi real</flag>
 	</use>
 	<upstream>
 		<remote-id type="github">zortos293/Lichii</remote-id>

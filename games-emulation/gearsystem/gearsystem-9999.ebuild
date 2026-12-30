@@ -12,6 +12,7 @@ EGIT_REPO_URI="https://github.com/drhelius/Gearsystem.git"
 LICENSE="GPL-3"
 SLOT="0"
 KEYWORDS=""
+IUSE="libretro"
 
 DEPEND="
 	media-libs/libsdl3[opengl]
@@ -42,6 +43,14 @@ src_compile() {
 		CXX="$(tc-getCXX)" \
 		DEBUG=0 \
 		GIT_VERSION="9999-${EGIT_VERSION:0:7}"
+
+	# Núcleo para RetroArch
+	if use libretro; then
+		emake -C platforms/libretro \
+			CC="$(tc-getCC)" \
+			CXX="$(tc-getCXX)" \
+			GIT_VERSION="9999-${EGIT_VERSION:0:7}"
+	fi
 }
 
 src_install() {
@@ -78,5 +87,10 @@ src_install() {
 	done
 
 	doman platforms/linux/debian/${PN}.6
+	if use libretro; then
+		exeinto /usr/$(get_libdir)/libretro
+		doexe platforms/libretro/gearsystem_libretro.so
+	fi
+
 	einstalldocs
 }
